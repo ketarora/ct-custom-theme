@@ -152,6 +152,39 @@ function ct_custom_post_summary() {
 }
 
 /**
+ * Call to action band shown above the footer on every page except the front page.
+ */
+function ct_custom_cta() {
+	$phone   = ct_custom_option( 'phone' );
+	$company = ct_custom_option( 'company' );
+	$company = '' !== $company ? $company : get_bloginfo( 'name' );
+	?>
+	<section class="ct-cta" aria-labelledby="ct-cta-title">
+		<div class="container ct-cta__inner">
+			<div class="ct-cta__copy">
+				<p class="ct-cta__kicker"><?php esc_html_e( 'Let us work together', 'ct-custom' ); ?></p>
+				<h2 id="ct-cta-title" class="ct-cta__title"><?php esc_html_e( 'Have a project in mind?', 'ct-custom' ); ?> <span><?php esc_html_e( 'Let us talk.', 'ct-custom' ); ?></span></h2>
+				<p class="ct-cta__text"><?php esc_html_e( 'Tell us what you need. A real person from our team will get back to you within one business day.', 'ct-custom' ); ?></p>
+			</div>
+			<div class="ct-cta__side">
+				<?php if ( $phone ) : ?>
+					<p class="ct-cta__label"><?php esc_html_e( 'Prefer to call?', 'ct-custom' ); ?></p>
+					<a class="ct-cta__phone" href="tel:<?php echo esc_attr( ct_custom_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a>
+				<?php endif; ?>
+				<p class="ct-cta__actions">
+					<a class="ct-btn ct-btn--light" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Get in touch', 'ct-custom' ); ?></a>
+				</p>
+				<?php ct_custom_social_links(); ?>
+				<?php if ( $company ) : ?>
+					<p class="ct-cta__company"><?php echo esc_html( $company ); ?></p>
+				<?php endif; ?>
+			</div>
+		</div>
+	</section>
+	<?php
+}
+
+/**
  * Numbered pagination.
  */
 function ct_custom_pagination() {

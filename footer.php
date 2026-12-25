@@ -8,6 +8,12 @@
 ?>
 	</div><!-- #content -->
 
+	<?php
+	if ( ! is_front_page() ) {
+		ct_custom_cta();
+	}
+	?>
+
 	<footer id="colophon" class="site-footer">
 		<div class="container">
 			<p class="site-footer__copy">
