@@ -22,36 +22,22 @@ get_header();
 	</header>
 
 	<main id="main" class="site-main">
-		<div class="container ct-page">
-			<article id="post-<?php the_ID(); ?>" <?php post_class( 'ct-entry' ); ?>>
-				<?php if ( has_post_thumbnail() ) : ?>
-					<figure class="ct-entry__media"><?php the_post_thumbnail( 'large' ); ?></figure>
-				<?php endif; ?>
+		<div class="container ct-page<?php echo is_active_sidebar( 'sidebar-1' ) ? ' ct-layout' : ''; ?>">
+			<div class="ct-layout__main">
+				<?php
+				get_template_part( 'template-parts/content', get_post_type() );
 
-				<div class="ct-prose">
-					<?php
-					the_content();
+				the_post_navigation( array(
+					'prev_text' => '<span class="ct-nav-label">' . esc_html__( 'Previous', 'ct-custom' ) . '</span> %title',
+					'next_text' => '<span class="ct-nav-label">' . esc_html__( 'Next', 'ct-custom' ) . '</span> %title',
+				) );
 
-					wp_link_pages( array(
-						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'Pages', 'ct-custom' ) . '">',
-						'after'  => '</nav>',
-					) );
-					?>
-				</div>
-
-				<?php the_tags( '<p class="ct-tags">', ' ', '</p>' ); ?>
-			</article>
-
-			<?php
-			the_post_navigation( array(
-				'prev_text' => '<span class="ct-nav-label">' . esc_html__( 'Previous', 'ct-custom' ) . '</span> %title',
-				'next_text' => '<span class="ct-nav-label">' . esc_html__( 'Next', 'ct-custom' ) . '</span> %title',
-			) );
-
-			if ( comments_open() || get_comments_number() ) {
-				comments_template();
-			}
-			?>
+				if ( comments_open() || get_comments_number() ) {
+					comments_template();
+				}
+				?>
+			</div>
+			<?php get_sidebar(); ?>
 		</div>
 	</main>
 <?php endwhile; ?>
