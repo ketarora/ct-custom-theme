@@ -9,14 +9,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CT_CUSTOM_VERSION', '1.2.0' );
+define( 'CT_CUSTOM_VERSION', '1.3.0' );
 
 if ( ! function_exists( 'ct_custom_setup' ) ) :
 	function ct_custom_setup() {
+		load_theme_textdomain( 'ct-custom', get_template_directory() . '/languages' );
+
 		add_theme_support( 'automatic-feed-links' );
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
-		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
+		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+		add_theme_support( 'customize-selective-refresh-widgets' );
+
+		add_theme_support( 'custom-logo', array(
+			'height'      => 80,
+			'width'       => 240,
+			'flex-width'  => true,
+			'flex-height' => true,
+		) );
 
 		register_nav_menus( array(
 			'primary' => esc_html__( 'Primary Menu', 'ct-custom' ),
@@ -24,6 +34,22 @@ if ( ! function_exists( 'ct_custom_setup' ) ) :
 	}
 endif;
 add_action( 'after_setup_theme', 'ct_custom_setup' );
+
+/**
+ * Register primary widget area.
+ */
+function ct_custom_widgets_init() {
+	register_sidebar( array(
+		'name'          => esc_html__( 'Sidebar', 'ct-custom' ),
+		'id'            => 'sidebar-1',
+		'description'   => esc_html__( 'Add widgets here.', 'ct-custom' ),
+		'before_widget' => '<section id="%1$s" class="widget %2$s">',
+		'after_widget'  => '</section>',
+		'before_title'  => '<h2 class="widget-title">',
+		'after_title'   => '</h2>',
+	) );
+}
+add_action( 'widgets_init', 'ct_custom_widgets_init' );
 
 /**
  * Front-end styles and scripts.
@@ -54,6 +80,9 @@ function ct_custom_preload_assets() {
 	}
 
 	$logo = ct_custom_option( 'logo' );
+	if ( ! $logo && has_custom_logo() ) {
+		$logo = wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' );
+	}
 
 	if ( $logo ) {
 		printf( '<link rel="preload" href="%s" as="image">' . "\n", esc_url( $logo ) );
@@ -78,17 +107,6 @@ add_action( 'init', 'ct_custom_head_cleanup' );
 add_filter( 'wpcf7_autop_or_not', '__return_false' );
 
 /**
- * The PSD shows "Title 2" as the active menu item on the home layout.
- */
-function ct_custom_nav_classes( $classes, $item ) {
-	if ( is_front_page() && 'Title 2' === $item->title ) {
-		$classes[] = 'current-menu-item';
-	}
-	return $classes;
-}
-add_filter( 'nav_menu_css_class', 'ct_custom_nav_classes', 10, 2 );
-
-/**
  * Shorter archive excerpts.
  */
 add_filter( 'excerpt_length', function () {
@@ -99,5 +117,8 @@ add_filter( 'excerpt_more', function () {
 	return '&hellip;';
 } );
 
-require get_template_directory() . '/inc/theme-settings.php';
+require get_template_directory() . '/inc/custom-header.php';
 require get_template_directory() . '/inc/template-tags.php';
+require get_template_directory() . '/inc/template-functions.php';
+require get_template_directory() . '/inc/customizer.php';
+require get_template_directory() . '/inc/theme-settings.php';

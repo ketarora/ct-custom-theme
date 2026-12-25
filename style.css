@@ -2,7 +2,7 @@
 Theme Name: CT Custom
 Author: Ketan Arora
 Description: Responsive custom WordPress theme with a homepage template, theme settings for logo and contact details, and styled inner pages.
-Version: 1.2.0
+Version: 1.3.0
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -250,7 +250,8 @@ p {
 	padding-right: 24px;
 }
 
-.menu-toggle {
+.menu-toggle,
+.submenu-toggle {
 	display: none;
 }
 
@@ -292,8 +293,14 @@ p {
 	transition: opacity .15s ease;
 }
 
-.primary-menu > li > a:hover {
+.primary-menu > li > a:hover,
+.sub-menu a:hover {
 	color: var(--ct-orange);
+	text-shadow: .35px 0 0 currentColor;
+}
+
+.sub-menu a:hover {
+	background: var(--ct-band);
 }
 
 .primary-menu > li.current-menu-item > a,
@@ -346,17 +353,23 @@ p {
 	transform: none;
 }
 
+.primary-menu li.is-escaped > .sub-menu {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.sub-menu--flip {
+	left: auto;
+	right: -25px;
+}
+
 .sub-menu a {
 	padding: 6px 13px;
 	font-size: 12px;
 	line-height: 1;
 	letter-spacing: .4px;
 	transition: color .15s ease, background-color .15s ease;
-}
-
-.sub-menu a:hover {
-	color: var(--ct-orange);
-	background: var(--ct-band);
 }
 
 .sub-menu li.current-menu-item > a {
@@ -366,6 +379,11 @@ p {
 .sub-menu .sub-menu {
 	top: -14px;
 	left: 100%;
+}
+
+.sub-menu .sub-menu.sub-menu--flip {
+	left: auto;
+	right: 100%;
 }
 
 /* ==========================================================================
@@ -397,7 +415,7 @@ p {
 
 .breadcrumb__current {
 	color: var(--ct-text);
-	font-weight: 500;
+	font-weight: 700;
 }
 
 /* ==========================================================================
@@ -410,7 +428,7 @@ p {
 }
 
 .ct-page-intro h1 {
-	margin: 34px 0 0;
+	margin: 34px 0 8px;
 	color: var(--ct-orange);
 	font: 700 34px/1.08 var(--ct-font-heading);
 }
@@ -454,7 +472,7 @@ p {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 11px 13px;
-	max-width: 465px;
+	max-width: none;
 }
 
 .ct-field {
@@ -545,8 +563,6 @@ p {
 }
 
 .ct-form .wpcf7-submit {
-	position: relative;
-	overflow: hidden;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -567,25 +583,8 @@ p {
 	transition: background-color .15s ease, transform .1s ease;
 }
 
-.ct-form .wpcf7-submit::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: -70%;
-	width: 45%;
-	height: 100%;
-	background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .38), rgba(255, 255, 255, 0));
-	transform: skewX(-20deg);
-	pointer-events: none;
-	transition: left .5s ease;
-}
-
 .ct-form .wpcf7-submit:hover {
 	background: var(--ct-orange-hover);
-}
-
-.ct-form .wpcf7-submit:hover::after {
-	left: 125%;
 }
 
 .ct-form .wpcf7-submit:active {
@@ -597,6 +596,11 @@ p {
 	outline-offset: 3px;
 }
 
+.ct-form form.submitting .wpcf7-submit {
+	opacity: .6;
+	pointer-events: none;
+}
+
 .ct-form .wpcf7-spinner {
 	display: none;
 }
@@ -606,17 +610,51 @@ p {
 	margin: 10px 0 0;
 }
 
+.ct-form.is-sent .ct-form-grid,
+.ct-form.is-sent .wpcf7-submit,
+.ct-form.is-sent .wpcf7-spinner {
+	display: none;
+}
+
 .ct-form .wpcf7-response-output:empty {
 	display: none;
 }
 
 .ct-form .wpcf7-response-output {
-	max-width: 465px;
+	max-width: none;
 	margin: 14px 0 0 !important;
 	padding: 10px 14px !important;
 	border: 1px solid var(--ct-line) !important;
 	color: var(--ct-text);
 	font: 400 13px/1.5 var(--ct-font-body);
+}
+
+.ct-form.is-sent .wpcf7-response-output {
+	margin: 0 !important;
+	padding: 16px 18px !important;
+}
+
+.ct-form__reset {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 36px;
+	margin-top: 14px;
+	padding: 0 18px;
+	background: transparent;
+	border: 1px solid var(--ct-ink);
+	color: var(--ct-ink);
+	font: 700 11px/1 var(--ct-font-heading);
+	letter-spacing: .8px;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: background-color .15s ease, color .15s ease;
+}
+
+.ct-form__reset:hover,
+.ct-form__reset:focus-visible {
+	background: var(--ct-ink);
+	color: #fff;
 }
 
 .ct-form .wpcf7-form.sent .wpcf7-response-output {
@@ -648,19 +686,19 @@ p {
 .ct-reach__company {
 	margin: 0 0 6px;
 	color: var(--ct-ink);
-	font: 400 20px/1.25 var(--ct-font-body);
+	font: 400 16px/1.3 var(--ct-font-body);
 }
 
 .ct-reach__address {
-	margin: 0 0 3px;
+	margin: 0;
 	color: var(--ct-text);
-	font: 300 16px/1.32 var(--ct-font-body);
+	font: 300 14px/18px var(--ct-font-body);
 }
 
 .ct-reach__contact {
-	margin: 0;
+	margin: 15px 0 0;
 	color: var(--ct-text);
-	font: 300 16px/1.32 var(--ct-font-body);
+	font: 300 14px/18px var(--ct-font-body);
 }
 
 .ct-reach__contact a {
@@ -1774,34 +1812,61 @@ p {
 		display: none;
 	}
 
-	.primary-menu .menu-item-has-children > a,
-	.primary-menu .page_item_has_children > a {
-		position: relative;
-		padding-right: 34px;
+	.primary-menu .menu-item-has-children,
+	.primary-menu .page_item_has_children {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 	}
 
-	.primary-menu .menu-item-has-children > a::after,
-	.primary-menu .page_item_has_children > a::after {
+	.primary-menu .menu-item-has-children > a,
+	.primary-menu .page_item_has_children > a {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding-right: 12px;
+	}
+
+	.submenu-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 44px;
+		width: 44px;
+		height: 44px;
+		margin-right: -10px;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		color: var(--ct-muted);
+		cursor: pointer;
+		transition: color .18s ease;
+	}
+
+	.submenu-toggle::before {
 		content: "";
-		position: absolute;
-		left: auto;
-		right: 8px;
-		top: 50%;
 		display: block;
 		width: 7px;
 		height: 7px;
-		margin-top: -5px;
-		background: none;
-		border-right: 2px solid var(--ct-muted);
-		border-bottom: 2px solid var(--ct-muted);
-		opacity: 1;
+		margin-top: -3px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
 		transform: rotate(45deg);
-		transition: transform .18s ease, border-color .18s ease;
+		transition: transform .18s ease;
 	}
 
-	.primary-menu .menu-item-has-children.is-open > a::after {
-		margin-top: -1px;
-		border-color: var(--ct-orange);
+	.submenu-toggle:hover,
+	.submenu-toggle:focus-visible {
+		color: var(--ct-orange);
+	}
+
+	.primary-menu .menu-item-has-children.is-open > .submenu-toggle,
+	.primary-menu .page_item_has_children.is-open > .submenu-toggle {
+		color: var(--ct-orange);
+	}
+
+	.primary-menu .menu-item-has-children.is-open > .submenu-toggle::before,
+	.primary-menu .page_item_has_children.is-open > .submenu-toggle::before {
+		margin-top: 3px;
 		transform: rotate(-135deg);
 	}
 
@@ -1814,6 +1879,7 @@ p {
 
 	.primary-menu .sub-menu {
 		position: static;
+		flex: 0 0 100%;
 		display: none;
 		min-width: 0;
 		padding: 0 0 8px;
@@ -1831,6 +1897,11 @@ p {
 
 	.primary-menu li.is-open > .sub-menu {
 		display: block;
+	}
+
+	.ct-layout {
+		grid-template-columns: 1fr;
+		gap: 36px;
 	}
 
 	.primary-menu .sub-menu .sub-menu {
@@ -1992,47 +2063,39 @@ p {
 }
 
 /* ==========================================================================
-   10. Motion & small details
+   10. Sidebar & Back to top
    ========================================================================== */
 
-/* Home page blocks rise in on load. */
-@keyframes ct-rise {
-	from {
-		opacity: 0;
-		transform: translateY(14px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
+.ct-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 48px;
+	align-items: start;
 }
 
-.ct-home .breadcrumb {
-	animation: ct-rise .45s ease both;
+.ct-layout__main {
+	min-width: 0;
 }
 
-.ct-home .ct-page-intro {
-	animation: ct-rise .5s .07s ease both;
+.widget-area .widget {
+	margin-bottom: 24px;
+	padding: 20px;
+	background: var(--ct-band);
+	border: 1px solid #ececec;
 }
 
-.ct-home .ct-contact__form {
-	animation: ct-rise .55s .15s ease both;
+.widget-area .widget:last-child {
+	margin-bottom: 0;
 }
 
-.ct-home .ct-reach {
-	animation: ct-rise .55s .22s ease both;
-}
-
-/* Blocks revealed by js/site.js on inner pages. */
-.ct-reveal {
-	opacity: 0;
-	transform: translateY(16px);
-	transition: opacity .5s ease, transform .5s ease;
-}
-
-.ct-reveal.is-in {
-	opacity: 1;
-	transform: none;
+.widget-area .widget-title {
+	margin: 0 0 12px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid var(--ct-underline);
+	color: var(--ct-ink);
+	font: 700 14px/1.3 var(--ct-font-heading);
+	letter-spacing: .5px;
+	text-transform: uppercase;
 }
 
 /* Back to top button. */

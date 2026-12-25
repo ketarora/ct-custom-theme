@@ -13,45 +13,78 @@
 	window.addEventListener( 'scroll', onScroll, { passive: true } );
 	onScroll();
 
-	// Back to top button. It is created here, so it never shows without JavaScript.
-	if ( ! reduce ) {
-		var top = document.createElement( 'button' );
-		top.type = 'button';
-		top.className = 'ct-top';
-		top.setAttribute( 'aria-label', 'Back to top' );
-		top.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-		document.body.appendChild( top );
+	var contactWrap = document.querySelector( '.ct-form' );
+	if ( contactWrap ) {
+		var form = contactWrap.querySelector( '.wpcf7-form' );
+		var submit = form ? form.querySelector( '.wpcf7-submit' ) : null;
+		var defaultLabel = submit ? submit.value : '';
 
-		top.addEventListener( 'click', function() {
+		var restoreSubmitLabel = function() {
+			if ( submit && defaultLabel ) {
+				submit.value = defaultLabel;
+			}
+		};
+
+		contactWrap.addEventListener( 'wpcf7beforesubmit', function() {
+			if ( submit ) {
+				submit.value = 'Sending...';
+			}
+		} );
+
+		contactWrap.addEventListener( 'wpcf7invalid', restoreSubmitLabel );
+		contactWrap.addEventListener( 'wpcf7mailfailed', restoreSubmitLabel );
+		contactWrap.addEventListener( 'wpcf7spam', restoreSubmitLabel );
+
+		contactWrap.addEventListener( 'wpcf7mailsent', function() {
+			restoreSubmitLabel();
+			contactWrap.classList.add( 'is-sent' );
+
+			if ( ! contactWrap.querySelector( '.ct-form__reset' ) ) {
+				var resetBtn = document.createElement( 'button' );
+				resetBtn.type = 'button';
+				resetBtn.className = 'ct-form__reset';
+				resetBtn.textContent = 'Send another message';
+
+				resetBtn.addEventListener( 'click', function() {
+					var response = contactWrap.querySelector( '.wpcf7-response-output' );
+					if ( form ) {
+						form.reset();
+						form.classList.remove( 'sent' );
+					}
+					if ( response ) {
+						response.textContent = '';
+					}
+					contactWrap.classList.remove( 'is-sent' );
+					var firstField = contactWrap.querySelector( 'input, textarea' );
+					if ( firstField ) {
+						firstField.focus();
+					}
+				} );
+
+				var responseEl = contactWrap.querySelector( '.wpcf7-response-output' );
+				if ( responseEl && responseEl.parentNode ) {
+					responseEl.insertAdjacentElement( 'afterend', resetBtn );
+				}
+			}
+		} );
+	}
+
+	if ( ! reduce ) {
+		var topButton = document.createElement( 'button' );
+		topButton.type = 'button';
+		topButton.className = 'ct-top';
+		topButton.setAttribute( 'aria-label', 'Back to top' );
+		topButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+		document.body.appendChild( topButton );
+
+		topButton.addEventListener( 'click', function() {
 			window.scrollTo( { top: 0, behavior: 'smooth' } );
 		} );
 
 		var toggleTop = function() {
-			top.classList.toggle( 'is-visible', window.scrollY > 600 );
+			topButton.classList.toggle( 'is-visible', window.scrollY > 600 );
 		};
 		window.addEventListener( 'scroll', toggleTop, { passive: true } );
 		toggleTop();
-	}
-
-	// Reveal page blocks when they come into view.
-	if ( ! reduce && 'IntersectionObserver' in window ) {
-		var nodes = document.querySelectorAll( '.ct-page .ct-entry, .ct-posts .ct-card, .ct-comments, .ct-page .ct-search, .ct-page .ct-result-count, .ct-page .ct-prose > h2, .ct-page .ct-prose > blockquote' );
-
-		if ( nodes.length ) {
-			var observer = new IntersectionObserver( function( entries ) {
-				entries.forEach( function( entry ) {
-					if ( entry.isIntersecting ) {
-						entry.target.classList.add( 'is-in' );
-						observer.unobserve( entry.target );
-					}
-				} );
-			}, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 } );
-
-			Array.prototype.forEach.call( nodes, function( node, i ) {
-				node.classList.add( 'ct-reveal' );
-				node.style.transitionDelay = ( i % 4 ) * 70 + 'ms';
-				observer.observe( node );
-			} );
-		}
 	}
 }() );

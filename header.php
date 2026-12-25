@@ -7,6 +7,9 @@
 
 $ct_phone   = ct_custom_option( 'phone' );
 $ct_logo    = ct_custom_option( 'logo' );
+if ( ! $ct_logo && has_custom_logo() ) {
+	$ct_logo = wp_get_attachment_image_url( get_theme_mod( 'custom_logo' ), 'full' );
+}
 $ct_company = ct_custom_option( 'company' );
 $ct_company = '' !== $ct_company ? $ct_company : get_bloginfo( 'name' );
 ?>
