@@ -63,7 +63,13 @@ $fax     = ct_custom_option( 'fax' );
 						<?php if ( $phone || $fax ) : ?>
 							<p class="ct-reach__contact">
 								<?php if ( $phone ) : ?>
-									<?php esc_html_e( 'Phone:', 'ct-custom' ); ?> <a href="tel:<?php echo esc_attr( ct_custom_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a><br>
+									<?php esc_html_e( 'Phone:', 'ct-custom' ); ?>
+									<a href="tel:<?php echo esc_attr( ct_custom_tel_href( $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a>
+									<button type="button" class="ct-copy-phone" data-copy-phone="<?php echo esc_attr( $phone ); ?>" aria-label="<?php esc_attr_e( 'Copy phone number', 'ct-custom' ); ?>" title="<?php esc_attr_e( 'Copy phone number', 'ct-custom' ); ?>">
+										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="1"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
+										<span class="ct-copy-phone__tip" aria-live="polite"></span>
+									</button>
+									<br>
 								<?php endif; ?>
 								<?php if ( $fax ) : ?>
 									<?php esc_html_e( 'Fax:', 'ct-custom' ); ?> <?php echo esc_html( $fax ); ?>

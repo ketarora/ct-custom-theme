@@ -74,7 +74,8 @@ function ct_custom_settings_init() {
 	);
 
 	foreach ( $contact_fields as $key => $field ) {
-		add_settings_field( 'ct_' . $key, $field[0], $field[1], 'ct-theme-settings', 'ct_settings_contact', array( 'label_for' => 'ct_' . $key ) );
+		$args = 'logo' === $key ? array() : array( 'label_for' => 'ct_' . $key );
+		add_settings_field( 'ct_' . $key, $field[0], $field[1], 'ct-theme-settings', 'ct_settings_contact', $args );
 	}
 
 	add_settings_section( 'ct_settings_social', __( 'Social Media', 'ct-custom' ), 'ct_custom_section_social', 'ct-theme-settings' );
@@ -181,17 +182,87 @@ function ct_custom_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
+
+	$logo    = ct_custom_option( 'logo' );
+	$company = ct_custom_option( 'company' );
+	$phone   = ct_custom_option( 'phone' );
+	$address = ct_custom_option( 'address' );
+	$fax     = ct_custom_option( 'fax' );
 	?>
-	<div class="wrap">
+	<div class="wrap ct-admin-wrap">
 		<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-		<style>.ct-logo-preview img{display:block;max-width:240px;height:auto;margin-bottom:8px;padding:10px 12px;background:#f8f8f8;border:1px solid #dcdcde;}</style>
-		<form action="options.php" method="post">
-			<?php
-			settings_fields( 'ct_theme_settings' );
-			do_settings_sections( 'ct-theme-settings' );
-			submit_button();
-			?>
-		</form>
+		<style>
+			.ct-admin-wrap { max-width: 1120px; }
+			.ct-admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; margin-top: 18px; }
+			.ct-admin-card { background: #fff; border: 1px solid #c3c4c7; padding: 20px 24px; }
+			.ct-admin-card h2 { margin-top: 0; padding-bottom: 10px; border-bottom: 1px solid #f0f0f1; font-size: 16px; }
+			.ct-logo-preview img { display: block; max-width: 240px; height: auto; margin-bottom: 8px; padding: 10px 12px; background: #f8f8f8; border: 1px solid #dcdcde; }
+			.ct-preview-panel { position: sticky; top: 48px; background: #fff; border: 1px solid #c3c4c7; overflow: hidden; }
+			.ct-preview-panel__head { padding: 12px 16px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: #50575e; }
+			.ct-preview-topbar { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px; background: #ff6200; color: #fff; font-size: 12px; font-weight: 600; }
+			.ct-preview-topbar__label { color: #b83400; }
+			.ct-preview-header { padding: 14px 16px; background: #f9f9f9; border-bottom: 1px solid #ececec; }
+			.ct-preview-header img { display: block; max-height: 30px; width: auto; }
+			.ct-preview-wordmark { font-size: 24px; font-weight: 700; letter-spacing: 1px; color: #313131; }
+			.ct-preview-wordmark span { color: #ff6200; }
+			.ct-preview-body { padding: 16px; color: #595959; font-size: 13px; line-height: 1.5; }
+			.ct-preview-title { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 4px solid #555; color: #ff6200; font-size: 14px; font-weight: 600; text-transform: uppercase; }
+			.ct-preview-company { margin: 0 0 4px; color: #313131; font-weight: 600; font-size: 14px; }
+			.ct-preview-address, .ct-preview-contact { margin: 0; white-space: pre-line; }
+			.ct-preview-contact { margin-top: 10px; }
+			.ct-preview-social { display: flex; gap: 5px; margin: 14px 0 0; padding: 0; list-style: none; }
+			.ct-preview-social li { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; background: #d0d0d0; color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+			.ct-preview-social li.is-first { background: #373737; }
+			.ct-preview-social li[hidden] { display: none; }
+			@media (max-width: 1024px) { .ct-admin-grid { grid-template-columns: 1fr; } .ct-preview-panel { position: static; } }
+		</style>
+		<div class="ct-admin-grid">
+			<form class="ct-admin-card" action="options.php" method="post">
+				<?php
+				settings_fields( 'ct_theme_settings' );
+				do_settings_sections( 'ct-theme-settings' );
+				submit_button();
+				?>
+			</form>
+			<aside class="ct-preview-panel" aria-label="<?php esc_attr_e( 'Live header and Reach Us preview', 'ct-custom' ); ?>">
+				<div class="ct-preview-panel__head"><?php esc_html_e( 'Live Preview', 'ct-custom' ); ?></div>
+				<div class="ct-preview-topbar">
+					<span class="ct-preview-topbar__label"><?php esc_html_e( 'Call us now!', 'ct-custom' ); ?></span>
+					<span id="ct-prev-topbar-phone"><?php echo esc_html( $phone ? $phone : '000.000.0000' ); ?></span>
+				</div>
+				<div class="ct-preview-header" id="ct-prev-logo">
+					<?php if ( $logo ) : ?>
+						<img src="<?php echo esc_url( $logo ); ?>" alt="">
+					<?php else : ?>
+						<span class="ct-preview-wordmark">YOUR<span>LOGO</span></span>
+					<?php endif; ?>
+				</div>
+				<div class="ct-preview-body">
+					<p class="ct-preview-title"><?php esc_html_e( 'Reach Us', 'ct-custom' ); ?></p>
+					<p class="ct-preview-company" id="ct-prev-company"><?php echo esc_html( $company ? $company : get_bloginfo( 'name' ) ); ?></p>
+					<p class="ct-preview-address" id="ct-prev-address"><?php echo esc_html( $address ); ?></p>
+					<p class="ct-preview-contact">
+						<span id="ct-prev-phone"><?php echo $phone ? esc_html( 'Phone: ' . $phone ) : ''; ?></span><br>
+						<span id="ct-prev-fax"><?php echo $fax ? esc_html( 'Fax: ' . $fax ) : ''; ?></span>
+					</p>
+					<ul class="ct-preview-social">
+						<?php
+						$badges = array( 'facebook' => 'f', 'twitter' => 't', 'linkedin' => 'in', 'pinterest' => 'p' );
+						$first  = true;
+						foreach ( $badges as $network => $glyph ) :
+							$has = '' !== ct_custom_option( $network );
+							?>
+							<li class="<?php echo $first && $has ? 'is-first' : ''; ?>" data-network="<?php echo esc_attr( $network ); ?>" <?php echo $has ? '' : 'hidden'; ?>><?php echo esc_html( $glyph ); ?></li>
+							<?php
+							if ( $has ) {
+								$first = false;
+							}
+						endforeach;
+						?>
+					</ul>
+				</div>
+			</aside>
+		</div>
 	</div>
 	<?php
 }

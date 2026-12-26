@@ -79,7 +79,7 @@ function ct_custom_breadcrumb() {
 		if ( '' !== $item['url'] && $i !== $last ) {
 			echo '<a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a>';
 		} else {
-			echo '<span class="breadcrumb__current">' . esc_html( $item['label'] ) . '</span>';
+			echo '<span class="breadcrumb__current" aria-current="page">' . esc_html( $item['label'] ) . '</span>';
 		}
 	}
 	echo '</nav>';

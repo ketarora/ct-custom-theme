@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T11:33:19+00:00\n"
+"POT-Creation-Date: 2026-12-25T12:20:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ct-custom\n"
@@ -77,6 +77,7 @@ msgid "Skip to content"
 msgstr ""
 
 #: header.php:34
+#: inc/theme-settings.php:230
 msgid "Call us now!"
 msgstr ""
 
@@ -109,6 +110,7 @@ msgid "Add a Contact Form 7 shortcode to this page to show the form."
 msgstr ""
 
 #: homepage.php:52
+#: inc/theme-settings.php:241
 msgid "Reach Us"
 msgstr ""
 
@@ -116,7 +118,11 @@ msgstr ""
 msgid "Phone:"
 msgstr ""
 
-#: homepage.php:69
+#: homepage.php:68
+msgid "Copy phone number"
+msgstr ""
+
+#: homepage.php:75
 msgid "Fax:"
 msgstr ""
 
@@ -255,44 +261,52 @@ msgstr ""
 msgid "Fax Number"
 msgstr ""
 
-#: inc/theme-settings.php:80
+#: inc/theme-settings.php:81
 msgid "Social Media"
 msgstr ""
 
-#: inc/theme-settings.php:83
+#: inc/theme-settings.php:84
 msgid "Facebook URL"
 msgstr ""
 
-#: inc/theme-settings.php:84
+#: inc/theme-settings.php:85
 msgid "Twitter URL"
 msgstr ""
 
-#: inc/theme-settings.php:85
+#: inc/theme-settings.php:86
 msgid "LinkedIn URL"
 msgstr ""
 
-#: inc/theme-settings.php:86
+#: inc/theme-settings.php:87
 msgid "Pinterest URL"
 msgstr ""
 
-#: inc/theme-settings.php:119
+#: inc/theme-settings.php:120
 msgid "Used in the header, footer and the \"Reach Us\" box on the homepage."
 msgstr ""
 
-#: inc/theme-settings.php:123
+#: inc/theme-settings.php:124
 msgid "Full profile URLs. Leave a field empty to hide its icon."
 msgstr ""
 
-#: inc/theme-settings.php:137
+#: inc/theme-settings.php:138
 msgid "Select Logo"
 msgstr ""
 
-#: inc/theme-settings.php:138
+#: inc/theme-settings.php:139
 msgid "Remove"
 msgstr ""
 
-#: inc/theme-settings.php:140
+#: inc/theme-settings.php:141
 msgid "PNG with transparent background, about 80px tall."
+msgstr ""
+
+#: inc/theme-settings.php:227
+msgid "Live header and Reach Us preview"
+msgstr ""
+
+#: inc/theme-settings.php:228
+msgid "Live Preview"
 msgstr ""
 
 #: index.php:14
@@ -333,7 +347,16 @@ msgstr ""
 msgid "Nothing found here yet."
 msgstr ""
 
-#: template-parts/content-page.php:17
+#: template-parts/content-page.php:22
 #: template-parts/content.php:18
 msgid "Pages"
+msgstr ""
+
+#: template-parts/content-page.php:29
+#: template-parts/content-page.php:30
+msgid "In this section"
+msgstr ""
+
+#: template-parts/content-page.php:41
+msgid "Explore"
 msgstr ""

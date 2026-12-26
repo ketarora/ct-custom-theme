@@ -122,3 +122,4 @@ require get_template_directory() . '/inc/template-tags.php';
 require get_template_directory() . '/inc/template-functions.php';
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/theme-settings.php';
+require get_template_directory() . '/inc/login-branding.php';

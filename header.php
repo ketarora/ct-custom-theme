@@ -24,7 +24,7 @@ $ct_company = '' !== $ct_company ? $ct_company : get_bloginfo( 'name' );
 
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'ct-custom' ); ?></a>
+<a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Skip to content', 'ct-custom' ); ?></a>
 
 <div id="page" class="site">
 	<div class="top-bar">

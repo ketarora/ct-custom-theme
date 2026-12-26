@@ -87,4 +87,48 @@
 		window.addEventListener( 'scroll', toggleTop, { passive: true } );
 		toggleTop();
 	}
+
+	var copyButtons = document.querySelectorAll( '[data-copy-phone]' );
+	Array.prototype.forEach.call( copyButtons, function( button ) {
+		var timer;
+		var tip = button.querySelector( '.ct-copy-phone__tip' );
+
+		button.addEventListener( 'click', function() {
+			var number = button.getAttribute( 'data-copy-phone' ) || '';
+			if ( ! number ) {
+				return;
+			}
+
+			var finish = function() {
+				button.classList.add( 'is-copied' );
+				if ( tip ) {
+					tip.textContent = 'Copied';
+				}
+				clearTimeout( timer );
+				timer = setTimeout( function() {
+					button.classList.remove( 'is-copied' );
+					if ( tip ) {
+						tip.textContent = '';
+					}
+				}, 1800 );
+			};
+
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( number ).then( finish, function() {} );
+			} else {
+				var temp = document.createElement( 'textarea' );
+				temp.value = number;
+				temp.setAttribute( 'readonly', '' );
+				temp.style.position = 'fixed';
+				temp.style.opacity = '0';
+				document.body.appendChild( temp );
+				temp.select();
+				try {
+					document.execCommand( 'copy' );
+					finish();
+				} catch ( err ) {}
+				document.body.removeChild( temp );
+			}
+		} );
+	} );
 }() );
